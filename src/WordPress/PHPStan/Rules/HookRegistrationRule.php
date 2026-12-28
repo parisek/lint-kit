@@ -57,8 +57,9 @@ final class HookRegistrationRule implements Rule
 		if (!$node->name instanceof Node\Name) {
 			return [];
 		}
-		$functionName = $node->name->toString();
-		if (!isset(self::HINT[$functionName])) {
+		// PHP function names are case-insensitive.
+		$functionName = $node->name->toLowerString();
+		if (!isset(self::HINT[$functionName]) || $node->isFirstClassCallable()) {
 			return [];
 		}
 

@@ -56,7 +56,7 @@ The rules and the parameters are in [`src/WordPress/README.md`](src/WordPress/RE
 The package is on Packagist: [packagist.org/packages/parisek/lint-kit](https://packagist.org/packages/parisek/lint-kit). A project needs no `repositories` entry. The release procedure is in [`RELEASING.md`](RELEASING.md).
 
 ```bash
-composer require --dev "parisek/lint-kit:^0.1"
+composer require --dev "parisek/lint-kit:^0.6"
 ```
 
 ## Develop

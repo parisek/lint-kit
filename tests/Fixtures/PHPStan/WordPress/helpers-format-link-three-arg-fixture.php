@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Expected: 3 errors (portadesign.wp.helpersFormatLinkThreeArg)
+// Expected: 4 errors (portadesign.wp.helpersFormatLinkThreeArg)
 
 use Parisek\TimberKit\Helpers;
 
@@ -22,6 +22,24 @@ function fail_two_arg($value, int $post_id): array
 function fail_one_arg_use($value): array
 {
 	return Helpers::formatLink($value);
+}
+
+// === FAIL: PHP method names are case-insensitive ===
+function fail_other_case($value): array
+{
+	return Helpers::formatlink($value);
+}
+
+// === OK: an unpacked array hides the count ===
+function ok_unpacked($value): array
+{
+	return Helpers::formatLink(...[$value, null, null]);
+}
+
+// === OK: first-class callable syntax passes no argument ===
+function ok_first_class_callable(): \Closure
+{
+	return Helpers::formatLink(...);
 }
 
 // === OK: 3-arg call with nulls (no ACF context) ===

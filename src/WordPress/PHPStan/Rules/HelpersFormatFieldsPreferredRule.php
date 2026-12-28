@@ -21,11 +21,11 @@ use PHPStan\Rules\RuleErrorBuilder;
  * Permitted contexts (escape via Layer A):
  *  - Inside `field_formatter_*` filter callbacks — the formatter's own
  *    implementation must read related sibling fields. The closure body is
- *    where the field-shape decisions live. Use the `phpstan-ignore-next-line`
- *    annotation (with the `@` prefix when in PHPDoc, without it in `//`
- *    comments) carrying `portadesign.wp.helpersFormatFieldsPreferred -- inside
- *    field_formatter_* callback`. PHPStan doesn't reliably expose closure-
- *    parent AST chains, so the detection is left to manual Layer A.
+ *    where the field-shape decisions live. Ignore the identifier
+ *    `portadesign.wp.helpersFormatFieldsPreferred` on that line, with the reason
+ *    in parentheses (phpstan.md § 5).
+ *    PHPStan does not expose closure-parent AST chains reliably, so the
+ *    detection is left to manual Layer A.
  *  - Inside `vendor/` / `node_modules/` (excluded globally via phpstan.neon paths).
  *
  * Doctrine: .claude/docs/wordpress/timber-kit-helpers.md § Anti-patterns

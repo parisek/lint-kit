@@ -43,14 +43,25 @@ final class HelpersFormatLinkThreeArgRule implements Rule
 		if (!$node->name instanceof Node\Identifier) {
 			return [];
 		}
-		if (self::TARGET_METHOD !== $node->name->toString()) {
+		// PHP method and class names are case-insensitive.
+		if (strtolower(self::TARGET_METHOD) !== $node->name->toLowerString()) {
 			return [];
 		}
 
 		// Resolve the class name through `use` statements.
 		$resolvedClass = $scope->resolveName($node->class);
-		if (self::TARGET_CLASS !== ltrim($resolvedClass, '\\')) {
+		if (0 !== strcasecmp(self::TARGET_CLASS, ltrim($resolvedClass, '\\'))) {
 			return [];
+		}
+
+		// `formatLink(...)` creates a closure, and `formatLink(...$args)` hides the count. Neither is a finding.
+		if ($node->isFirstClassCallable()) {
+			return [];
+		}
+		foreach ($node->getArgs() as $arg) {
+			if ($arg->unpack) {
+				return [];
+			}
 		}
 
 		$argCount = count($node->getArgs());

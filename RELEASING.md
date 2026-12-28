@@ -5,7 +5,7 @@ Tag-driven release flow, the same as `parisek/drupal-kit`. The package is publis
 ## Install in a project
 
 ```bash
-ddev composer require --dev "parisek/lint-kit:^0.1"
+ddev composer require --dev "parisek/lint-kit:^0.6"
 ```
 
 The package page is [packagist.org/packages/parisek/lint-kit](https://packagist.org/packages/parisek/lint-kit). A project needs no `repositories` entry. Packagist listed `v0.1.0` with the MIT licence on 2026-10-08.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Expected: 4 errors (portadesign.wp.hookRegistration)
+// Expected: 5 errors (portadesign.wp.hookRegistration)
 
 use Timber\Loader;
 
@@ -24,6 +24,12 @@ do_action('init', function () {
 
 // === FAIL: apply_filters with ArrowFunction (short closure) ===
 apply_filters('the_title', fn($title) => strtoupper($title));
+
+// === FAIL: PHP function names are case-insensitive ===
+APPLY_FILTERS('the_title', fn($title) => trim($title));
+
+// === OK: first-class callable syntax passes no argument ===
+$filter = apply_filters(...);
 
 // === OK: apply_filters with a scalar value (the canonical use) ===
 function ok_filter_scalar(string $title): string

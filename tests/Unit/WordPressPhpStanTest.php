@@ -62,6 +62,21 @@ final class WordPressPhpStanTest extends TestCase
         }
     }
 
+    /**
+     * The count of the fixture is also two when the exemption of `branch` does not work: then the third
+     * class fails instead of the second. The messages show which class failed.
+     */
+    public function testTheExemptionDecidesWhichClassFails(): void
+    {
+        $found = PhpStanLint::run('phpstan-wordpress.neon');
+        $base = (string) realpath(self::FIXTURES . '/starter_theme/classes/Base.php');
+        $messages = array_column($found[$base] ?? [], 'message');
+
+        $this->assertCount(2, $messages);
+        $this->assertStringContainsString("is missing 'reference'.", $messages[0]);
+        $this->assertStringContainsString("lists 'branch', which", $messages[1]);
+    }
+
     public function testAnExemptionWithoutAnEditorPostTypeIsReported(): void
     {
         $found = PhpStanLint::run('phpstan-wordpress-unknown-exemption.neon');
