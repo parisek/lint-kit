@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Parisek\LintKit\Tests\Unit;
 
+use Parisek\LintKit\Core\Twig\Rules\ComponentContentScopeRule;
 use Parisek\LintKit\Core\Twig\Rules\EmptyAltRule;
 use Parisek\LintKit\Twig\Preset;
 use Parisek\LintKit\Core\Twig\Rules\TranslationThemeNameRule;
 use Parisek\LintKit\Core\Twig\Rules\UnguardedOutputRule;
 use PHPUnit\Framework\TestCase;
 use TwigCsFixer\Rules\Node\NodeRuleInterface;
+use TwigCsFixer\Environment\StubbedEnvironment;
+use TwigCsFixer\Report\Violation;
 use TwigCsFixer\Rules\RuleInterface;
+use TwigCsFixer\Ruleset\Ruleset;
+use TwigCsFixer\Runner\Linter;
+use TwigCsFixer\Token\Tokenizer;
 
 final class PresetTest extends TestCase
 {
@@ -91,6 +97,54 @@ final class PresetTest extends TestCase
     {
         $this->assertSame([], $this->extraRoots([]));
         $this->assertSame(['site'], $this->extraRoots(['sets' => ['core', 'wordpress']]));
+    }
+
+    /**
+     * Without the option the rule warns and names the option. With it, only the named global passes.
+     */
+    public function testExtraGlobalsReachTheComponentContentScopeRule(): void
+    {
+        $directory = sys_get_temp_dir() . '/lint-kit-' . bin2hex(random_bytes(6));
+        mkdir($directory . '/component/demo', 0o777, true);
+        $file = $directory . '/component/demo/demo.twig';
+        file_put_contents($file, "{{ form_config.action }}\n{{ page_title }}\n");
+
+        try {
+            $without = $this->scopeMessages($file, []);
+            $with = $this->scopeMessages($file, ['extraGlobals' => ['form_config']]);
+        } finally {
+            unlink($file);
+            rmdir($directory . '/component/demo');
+            rmdir($directory . '/component');
+            rmdir($directory);
+        }
+
+        $this->assertCount(2, $without);
+        $this->assertStringContainsString('"form_config"', $without[0]);
+        $this->assertStringContainsString('preset option "extraGlobals"', $without[0]);
+        $this->assertCount(1, $with);
+        $this->assertStringContainsString('"page_title"', $with[0]);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return list<string>
+     */
+    private function scopeMessages(string $file, array $options): array
+    {
+        $config = Preset::config($options + ['templates' => [self::TEMPLATES], 'componentRoots' => [self::COMPONENTS]]);
+        $ruleset = new Ruleset();
+        foreach ($config->getRuleset()->getRules() as $rule) {
+            if ($rule instanceof ComponentContentScopeRule) {
+                $ruleset->addRule($rule);
+            }
+        }
+
+        $environment = new StubbedEnvironment();
+        $report = (new Linter($environment, new Tokenizer($environment)))->run([new \SplFileInfo($file)], $ruleset);
+
+        return array_map(static fn (Violation $violation): string => $violation->getMessage(), $report->getViolations());
     }
 
     public function testRemoveRulesDropsARule(): void

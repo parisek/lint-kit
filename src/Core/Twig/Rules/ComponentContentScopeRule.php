@@ -31,7 +31,8 @@ use TwigCsFixer\Token\Tokens;
  *  - `content` and anything under it
  *  - names bound by the template itself: `{% set %}`, `{% for %}` targets,
  *    `{% macro %}` parameters, `{% import … as %}` / `{% from … import %}`
- *  - the project's Twig globals (see ALLOWED_GLOBALS)
+ *  - the Twig globals: ALLOWED_GLOBALS, and the names of the `extraGlobals`
+ *    option
  *  - function calls, filters, tests, and property access — a name after `.`,
  *    after `|`, after `is`, or before `(` is not a variable read
  *  - Twig's own keywords and literals
@@ -43,13 +44,14 @@ use TwigCsFixer\Token\Tokens;
 final class ComponentContentScopeRule extends AbstractRule
 {
 	/**
-	 * Twig globals this project registers, which a component may read directly.
+	 * Twig globals that every project registers, which a component may read directly.
 	 *
 	 * `templateUrl`, `homeUrl`, `frontPageUrl` and `langcode` come from the
 	 * styleguide bootstrap's `twig_context` and from the CMS bootstrap; they are
-	 * ambient by design. Extend this list only when a genuinely global value is
-	 * added on BOTH bootstraps — a value that exists in only one of them is a
-	 * per-project variable and belongs in `content`.
+	 * ambient by design. A project that registers one more global on BOTH
+	 * bootstraps passes it in the preset option `extraGlobals` — a value that
+	 * exists in only one of them is a per-project variable and belongs in
+	 * `content`.
 	 */
 	private const ALLOWED_GLOBALS = [
 		'templateUrl',
@@ -86,6 +88,13 @@ final class ComponentContentScopeRule extends AbstractRule
 
 	private bool $inScope = false;
 
+	/**
+	 * @param list<string> $extraGlobals globals that only this project registers
+	 */
+	public function __construct(private readonly array $extraGlobals = [])
+	{
+	}
+
 	protected function process(int $tokenIndex, Tokens $tokens): void
 	{
 		$token = $tokens->get($tokenIndex);
@@ -102,6 +111,7 @@ final class ComponentContentScopeRule extends AbstractRule
 
 		if ('content' === $name
 			|| in_array($name, self::ALLOWED_GLOBALS, true)
+			|| in_array($name, $this->extraGlobals, true)
 			|| in_array($name, self::KEYWORDS, true)
 			|| isset($this->bound[$name])
 			|| isset($this->reported[$name])
@@ -127,7 +137,7 @@ final class ComponentContentScopeRule extends AbstractRule
 		$this->addWarning(
 			sprintf(
 				'Component reads "%s", which is not passed to it — it comes from whatever context the caller had. '
-					. 'Pass it through `content`, or add it to ALLOWED_GLOBALS if it is genuinely ambient.',
+					. 'Pass it through `content`, or add it to the preset option "extraGlobals" if both bootstraps register it as a Twig global.',
 				$name,
 			),
 			$token,
