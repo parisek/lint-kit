@@ -1,0 +1,11 @@
+# An exemption that names no editor post type, and no theme name.
+includes:
+    - ../../wordpress.neon
+
+parameters:
+    level: 0
+    paths:
+        - ../Fixtures/PHPStan/WordPress
+    portadesign:
+        themePath: %rootDir%/../../../tests/Fixtures/PHPStan/WordPress/starter_theme
+        articlePostTypesExempt: [brnach]

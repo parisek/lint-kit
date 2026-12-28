@@ -9,6 +9,7 @@ Expected: 4 warnings, 0 errors (EmptyAlt) — sections 1, 4, 6, 8
 `tests/Unit/FixtureExpectationsTest.php` runs the linter on each fixture and compares the count **for that rule**. A total count is wrong, because rules overlap on purpose.
 
 - `Twig/`: fixtures of the Core rules. `Twig/definitions/` holds component definitions for `LinkFieldShapeRule`.
+- `PHPStan/WordPress/`: fixtures of the PHPStan rules. `WordPressPhpStanTest` runs them in one PHPStan run. The line is `Expected: N errors (portadesign.wp.<name>)`. `starter_theme/` is a small theme for the rules that read post type files or the directory name.
 - Some fixtures are path-sensitive (`metadata-yaml-parses-*`, `macro/`, `templates/`). Keep their folder structure.
 - `when project.slug=tailwind-base` in an expectation means the count holds for that theme name. The test config uses it.
 - Run one by hand: `vendor/bin/twig-cs-fixer lint --config tests/config/twig-wordpress.php tests/Fixtures/Twig/<file>`.

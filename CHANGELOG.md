@@ -4,6 +4,15 @@ All notable changes are listed here, grouped by rule set once rules exist. The f
 
 ## [Unreleased]
 
+### Added
+
+- **WordPress set for PHPStan:** seven rules moved from `tailwind-base` with their fixtures, in `Parisek\LintKit\WordPress\PHPStan\Rules`: `ArticlePostTypesConsistencyRule`, `ContentFieldsMergeOrderRule`, `FunctionPrefixRule`, `HelpersFormatFieldsPreferredRule`, `HelpersFormatLinkThreeArgRule`, `HookRegistrationRule`, `RawPostDateRule`. A project includes `vendor/parisek/lint-kit/wordpress.neon`. The identifiers (`portadesign.wp.*`) stay, so ignore comments and baselines keep working. `FunctionPrefixRule` takes the theme name from the new parameter `portadesign.themeName`; it no longer reads `styleguide.yaml`. Without the parameter that rule reports nothing. The message of `HookRegistrationRule` names another doctrine section, so a baseline entry that matches its full message needs a refresh. portadesign/tailwind-base#874.
+- `Preset` option `extraGlobals` (Core): Twig globals of one project that `ComponentContentScopeRule` accepts. The warning names the option. #26.
+
+### Changed
+
+- `composer.json` suggests `phpstan/phpstan` instead of `phpstan/extension-installer`: the installer loads no file of this package.
+
 ## [0.5.0] — 2026-11-20
 
 ### Added

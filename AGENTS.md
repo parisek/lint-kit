@@ -32,12 +32,13 @@ There is no `composer.lock` in git. CI resolves the latest tree the constraints 
 | Path | Holds |
 | --- | --- |
 | `src/Core/Twig/Rules/` | CMS-neutral Twig rules (42). |
-| `src/WordPress/` | Opt-in set for WordPress. No rule class yet; the preset adds the `site` root. |
+| `src/WordPress/PHPStan/Rules/` | PHPStan rules for WordPress (7), opt-in. The preset also adds the `site` root for Twig. |
+| `wordpress.neon` | Registers the PHPStan rules for WordPress and their parameters. |
 | `src/Drupal/` | Opt-in rules for Drupal. Empty today. |
 | `src/Twig/Preset.php` | Builds the `twig-cs-fixer` config of a project. The only public entry point. |
 | `tests/Fixtures/` | The fixtures. Each one states its expected outcome. |
-| `tests/config/` | The config the fixture suite lints with. |
-| `tests/Unit/` | The fixture suite (`FixtureExpectationsTest`) and the preset tests. |
+| `tests/config/` | The configs the fixture suites lint with. |
+| `tests/Unit/` | The fixture suite (`FixtureExpectationsTest`), the PHPStan fixtures (`WordPressPhpStanTest`) and the preset tests. |
 | `docs/adr/` | Decision records. |
 
 ## Rules
@@ -56,12 +57,15 @@ There is no `composer.lock` in git. CI resolves the latest tree the constraints 
 3. Add a fixture in `tests/Fixtures/` with an `Expected:` line (`N warnings, 0 errors (RuleName)`) and FAIL and OK cases. Include the look-alike cases the rule must not catch.
 4. Run `composer test`.
 
+**A PHPStan rule** goes in `src/WordPress/PHPStan/Rules/<Name>Rule.php` with the identifier `portadesign.wp.<name>`. Register it in `wordpress.neon`. Its fixture is a PHP file in `tests/Fixtures/PHPStan/WordPress/` with the line `Expected: N errors (portadesign.wp.<name>)`. `WordPressPhpStanTest` fails when the registration or the fixture is missing. Never rename an identifier without a major version: projects name it in ignore comments and baselines.
+
 **The class short name is the rule identifier.** `twig-cs-fixer` builds `EmptyAlt` from the class `EmptyAltRule` by reflection. Disable comments (`{# twig-cs-fixer-disable-line EmptyAlt #}`) and reports use that name. Never rename a class without a major version.
 
 **Changes against the upstream files** (the move of 2026-10-08), each with its reason:
 
 - `UnguardedOutputRule`: `site` left the built-in roots and became the `$extraRoots` option, because `site` is a Timber global.
 - `LinkFieldShapeRule`: definitions are searched in the `$componentRoots` given, not by offsets from `__DIR__`, because inside `vendor/` those offsets point into the package.
+- `FunctionPrefixRule` (PHPStan, 2026-12-28): the theme name is the parameter `portadesign.themeName`. The rule read `styleguide.yaml` before, and a rule reads no project file.
 - `TranslationThemeNameRule`: moved from the WordPress set to Core in `0.2.0`. A Drupal project follows the same `_x('text', '<theme>', '<theme>')` convention, so the rule applies there. The preset registers it when `themeName` is given.
 - `UniqueIdRequiredRule`, `TranslationPluralMissingFormatRule`: the messages no longer name one CMS. The logic is unchanged.
 - Namespaces changed from `PortaDesign\TwigCsFixer\Rules` to `Parisek\LintKit\<Set>\Twig\Rules`. Class names did not change.

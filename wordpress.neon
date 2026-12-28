@@ -1,0 +1,61 @@
+# The WordPress rule set for PHPStan. Opt-in: a project includes it.
+#
+#     includes:
+#         - vendor/parisek/lint-kit/wordpress.neon
+#
+#     parameters:
+#         portadesign:
+#             themeName: my-theme
+#
+# phpstan/extension-installer does not load this file, because a Drupal project
+# must not get it. The rules need no WordPress stub: they compare names. For
+# WordPress types, include the szepeviktor/phpstan-wordpress extension too.
+#
+# themeName               The translation text domain (`project.slug`). FunctionPrefixRule
+#                         takes the function prefix from it. Empty: that rule reports nothing.
+# themePath               The theme root. ArticlePostTypesConsistencyRule reads
+#                         `templates/<cpt>/<cpt>.json` below it, and FunctionPrefixRule
+#                         accepts its directory name as a second prefix.
+# articlePostTypesExempt  Post types with editor support whose template needs the
+#                         content.twig wrap, so they stay out of $article_post_types.
+parametersSchema:
+    portadesign: structure([
+        themeName: string()
+        themePath: string()
+        articlePostTypesExempt: listOf(string())
+    ])
+
+parameters:
+    portadesign:
+        themeName: ''
+        themePath: %currentWorkingDirectory%
+        articlePostTypesExempt: []
+
+services:
+    -
+        class: Parisek\LintKit\WordPress\PHPStan\Rules\ArticlePostTypesConsistencyRule
+        arguments:
+            themePath: %portadesign.themePath%
+            exempt: %portadesign.articlePostTypesExempt%
+        tags: [phpstan.rules.rule]
+    -
+        class: Parisek\LintKit\WordPress\PHPStan\Rules\ContentFieldsMergeOrderRule
+        tags: [phpstan.rules.rule]
+    -
+        class: Parisek\LintKit\WordPress\PHPStan\Rules\FunctionPrefixRule
+        arguments:
+            themeName: %portadesign.themeName%
+            themePath: %portadesign.themePath%
+        tags: [phpstan.rules.rule]
+    -
+        class: Parisek\LintKit\WordPress\PHPStan\Rules\HelpersFormatFieldsPreferredRule
+        tags: [phpstan.rules.rule]
+    -
+        class: Parisek\LintKit\WordPress\PHPStan\Rules\HelpersFormatLinkThreeArgRule
+        tags: [phpstan.rules.rule]
+    -
+        class: Parisek\LintKit\WordPress\PHPStan\Rules\HookRegistrationRule
+        tags: [phpstan.rules.rule]
+    -
+        class: Parisek\LintKit\WordPress\PHPStan\Rules\RawPostDateRule
+        tags: [phpstan.rules.rule]
