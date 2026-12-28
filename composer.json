@@ -31,7 +31,7 @@
         "phpunit/phpunit": "^11.0 || ^12.0"
     },
     "suggest": {
-        "phpstan/extension-installer": "Loads the PHPStan rules of this package without a manual include."
+        "phpstan/phpstan": "Runs the PHPStan rules of the WordPress set (include vendor/parisek/lint-kit/wordpress.neon)."
     },
     "minimum-stability": "stable",
     "prefer-stable": true,

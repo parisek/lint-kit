@@ -6,14 +6,14 @@
 [![Twig](https://img.shields.io/badge/Twig-3.30%2B-bacf29?logo=twig&logoColor=white)](https://twig.symfony.com)
 [![License: MIT](https://img.shields.io/packagist/l/parisek/lint-kit)](LICENSE)
 
-Status: **alpha**. The Twig rules are in. The PHPStan rules follow.
+Status: **alpha**. The Twig rules and the PHPStan rules for WordPress are in.
 
 One Composer package for the Twig and PHPStan lint rules, shared by WordPress and Drupal projects: a CMS-neutral core and one opt-in rule set per CMS.
 
 | Set | Twig rules | PHPStan rules |
 | --- | --- | --- |
 | `core` | 42 | 0 |
-| `wordpress` | 0 (adds the `site` root) | planned (7) |
+| `wordpress` | 0 (adds the `site` root) | 7 (`wordpress.neon`) |
 | `drupal` | 0 (empty today) | 0 |
 
 ## Use
@@ -35,12 +35,28 @@ vendor/bin/twig-cs-fixer lint --config twig-cs-fixer.php
 
 The options are listed in [`src/Twig/Preset.php`](src/Twig/Preset.php).
 
+### PHPStan (WordPress only)
+
+The WordPress set for PHPStan is an opt-in file. `phpstan/extension-installer` does not load it, so a Drupal project never gets it. The project installs `phpstan/phpstan` itself.
+
+```neon
+includes:
+    - vendor/parisek/lint-kit/wordpress.neon
+
+parameters:
+    portadesign:
+        themeName: my-theme            # the text domain; turns on FunctionPrefixRule
+        articlePostTypesExempt: []     # post types that stay out of $article_post_types on purpose
+```
+
+The rules and the parameters are in [`src/WordPress/README.md`](src/WordPress/README.md).
+
 ## Install
 
 The package is on Packagist: [packagist.org/packages/parisek/lint-kit](https://packagist.org/packages/parisek/lint-kit). A project needs no `repositories` entry. The release procedure is in [`RELEASING.md`](RELEASING.md).
 
 ```bash
-composer require --dev "parisek/lint-kit:^0.1"
+composer require --dev "parisek/lint-kit:^0.6"
 ```
 
 ## Develop

@@ -1,0 +1,12 @@
+# The config the PHPStan fixtures run with. Level 0: only the rules of this package count.
+includes:
+    - ../../wordpress.neon
+
+parameters:
+    level: 0
+    paths:
+        - ../Fixtures/PHPStan/WordPress
+    portadesign:
+        themeName: example-site
+        themePath: %rootDir%/../../../tests/Fixtures/PHPStan/WordPress/starter_theme
+        articlePostTypesExempt: [branch]

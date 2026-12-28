@@ -39,6 +39,8 @@ use TwigCsFixer\Standard\TwigCsFixer;
  *                                   Default: `<templates>/component` of each template directory that has one.
  *  - `extraRoots`     list<string>  Template roots that never need an `{% if %}` guard, on top of the built-in ones.
  *                                   The `wordpress` set adds `site`.
+ *  - `extraGlobals`   list<string>  Twig globals that a component may read directly, on top of the built-in ones.
+ *                                   For a name that both the CMS and the styleguide bootstrap register.
  *  - `themeName`      string        The project's translation text domain (`project.slug`). With it, the Core rule
  *                                   `TranslationThemeNameRule` checks that `_x()`, `__()`, `_n()` and the other
  *                                   translation calls carry it. Without it, that rule does not run.
@@ -57,6 +59,7 @@ final class Preset
      *     sets?: list<string>,
      *     componentRoots?: list<string>,
      *     extraRoots?: list<string>,
+     *     extraGlobals?: list<string>,
      *     themeName?: string,
      *     style?: bool,
      *     rules?: list<RuleInterface|NodeRuleInterface>,
@@ -110,7 +113,7 @@ final class Preset
             $ruleset->removeRule(IncludeFunctionRule::class);
         }
 
-        foreach (self::coreRules(array_values(array_unique($extraRoots)), $componentRoots) as $rule) {
+        foreach (self::coreRules(array_values(array_unique($extraRoots)), $componentRoots, $options['extraGlobals'] ?? []) as $rule) {
             $ruleset->addRule($rule);
         }
         if (null !== $themeName) {
@@ -157,10 +160,11 @@ final class Preset
     /**
      * @param list<string> $extraRoots
      * @param list<string> $componentRoots
+     * @param list<string> $extraGlobals
      *
      * @return list<RuleInterface|NodeRuleInterface>
      */
-    private static function coreRules(array $extraRoots, array $componentRoots): array
+    private static function coreRules(array $extraRoots, array $componentRoots, array $extraGlobals): array
     {
         return [
             new Core\UnguardedOutputRule($extraRoots),
@@ -182,7 +186,7 @@ final class Preset
             new Core\DumpRule(),
             new Core\TemplateOrderRule(),
             new Core\ComponentButtonTypeRule(),
-            new Core\ComponentContentScopeRule(),
+            new Core\ComponentContentScopeRule($extraGlobals),
             new Core\ComponentMetadataRule(),
             new Core\ProseOnRichTextRule(),
             new Core\StretchedLinkRelativeRule(),
