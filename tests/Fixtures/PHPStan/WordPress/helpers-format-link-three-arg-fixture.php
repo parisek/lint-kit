@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Expected: 4 errors (portadesign.wp.helpersFormatLinkThreeArg)
+// Expected: 5 errors (portadesign.wp.helpersFormatLinkThreeArg)
 
 use Parisek\TimberKit\Helpers;
 
@@ -30,10 +30,22 @@ function fail_other_case($value): array
 	return Helpers::formatlink($value);
 }
 
-// === OK: an unpacked array hides the count ===
-function ok_unpacked($value): array
+// === FAIL: an unpacked array literal with two items ===
+function fail_unpacked_literal($value): array
+{
+	return Helpers::formatLink(...[$value, null]);
+}
+
+// === OK: an unpacked array literal with three items ===
+function ok_unpacked_literal($value): array
 {
 	return Helpers::formatLink(...[$value, null, null]);
+}
+
+// === OK: an unpacked variable hides the count ===
+function ok_unpacked_variable(array $args): array
+{
+	return Helpers::formatLink(...$args);
 }
 
 // === OK: first-class callable syntax passes no argument ===

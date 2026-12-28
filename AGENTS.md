@@ -33,6 +33,7 @@ There is no `composer.lock` in git. CI resolves the latest tree the constraints 
 | --- | --- |
 | `src/Core/Twig/Rules/` | CMS-neutral Twig rules (42). |
 | `src/WordPress/PHPStan/Rules/` | PHPStan rules for WordPress (7), opt-in. The preset also adds the `site` root for Twig. |
+| `src/WordPress/PHPStan/PostTypeJsonCacheMeta.php` | Makes the PHPStan result cache depend on the post type JSON files. |
 | `wordpress.neon` | Registers the PHPStan rules for WordPress and their parameters. |
 | `src/Drupal/` | Opt-in rules for Drupal. Empty today. |
 | `src/Twig/Preset.php` | Builds the `twig-cs-fixer` config of a project. The only public entry point. |

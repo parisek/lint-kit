@@ -33,6 +33,11 @@ parameters:
 
 services:
     -
+        class: Parisek\LintKit\WordPress\PHPStan\PostTypeJsonCacheMeta
+        arguments:
+            themePath: %portadesign.themePath%
+        tags: [phpstan.resultCacheMetaExtension]
+    -
         class: Parisek\LintKit\WordPress\PHPStan\Rules\ArticlePostTypesConsistencyRule
         arguments:
             themePath: %portadesign.themePath%

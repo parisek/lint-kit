@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Parisek\LintKit\Tests\Unit;
 
 use Parisek\LintKit\Tests\Support\PhpStanLint;
+use Parisek\LintKit\WordPress\PHPStan\PostTypeJsonCacheMeta;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -75,6 +76,28 @@ final class WordPressPhpStanTest extends TestCase
         $this->assertCount(2, $messages);
         $this->assertStringContainsString("is missing 'reference'.", $messages[0]);
         $this->assertStringContainsString("lists 'branch', which", $messages[1]);
+    }
+
+    public function testAChangedPostTypeFileClearsTheResultCache(): void
+    {
+        $neon = (string) file_get_contents(__DIR__ . '/../../wordpress.neon');
+        $this->assertMatchesRegularExpression('/PostTypeJsonCacheMeta\n(?:.*\n)*?\s+tags: \[phpstan\.resultCacheMetaExtension\]/', $neon);
+
+        $theme = sys_get_temp_dir() . '/lint-kit-cache-' . bin2hex(random_bytes(6));
+        $file = $theme . '/templates/reference/reference.json';
+        mkdir(\dirname($file), 0o777, true);
+        try {
+            file_put_contents($file, '{"supports": ["editor"]}');
+            $before = (new PostTypeJsonCacheMeta($theme))->getHash();
+            $this->assertSame($before, (new PostTypeJsonCacheMeta($theme . '/'))->getHash());
+            file_put_contents($file, '{"supports": ["title"]}');
+            $this->assertNotSame($before, (new PostTypeJsonCacheMeta($theme))->getHash());
+        } finally {
+            unlink($file);
+            rmdir(\dirname($file));
+            rmdir($theme . '/templates');
+            rmdir($theme);
+        }
     }
 
     public function testAnExemptionWithoutAnEditorPostTypeIsReported(): void

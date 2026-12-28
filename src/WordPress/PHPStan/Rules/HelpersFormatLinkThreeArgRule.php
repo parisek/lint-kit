@@ -55,16 +55,27 @@ final class HelpersFormatLinkThreeArgRule implements Rule
 		}
 
 		// `formatLink(...)` creates a closure, and `formatLink(...$args)` hides the count. Neither is a finding.
+		// An array literal shows its count: `formatLink(...[$value, null])` has two arguments.
 		if ($node->isFirstClassCallable()) {
 			return [];
 		}
+		$argCount = 0;
 		foreach ($node->getArgs() as $arg) {
-			if ($arg->unpack) {
+			if (!$arg->unpack) {
+				++$argCount;
+				continue;
+			}
+			if (!$arg->value instanceof Node\Expr\Array_) {
 				return [];
+			}
+			foreach ($arg->value->items as $item) {
+				if ($item->unpack) {
+					return [];
+				}
+				++$argCount;
 			}
 		}
 
-		$argCount = count($node->getArgs());
 		if (3 !== $argCount) {
 			return [
 				RuleErrorBuilder::message(sprintf(
