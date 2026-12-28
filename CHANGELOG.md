@@ -4,6 +4,8 @@ All notable changes are listed here, grouped by rule set once rules exist. The f
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-28
+
 ### Added
 
 - **WordPress set for PHPStan:** seven rules moved from `tailwind-base` with their fixtures, in `Parisek\LintKit\WordPress\PHPStan\Rules`: `ArticlePostTypesConsistencyRule`, `ContentFieldsMergeOrderRule`, `FunctionPrefixRule`, `HelpersFormatFieldsPreferredRule`, `HelpersFormatLinkThreeArgRule`, `HookRegistrationRule`, `RawPostDateRule`. A project includes `vendor/parisek/lint-kit/wordpress.neon`. The identifiers (`portadesign.wp.*`) stay, so ignore comments and baselines keep working. `FunctionPrefixRule` takes the theme name from the new parameter `portadesign.themeName`; it no longer reads `styleguide.yaml`. Without the parameter that rule reports nothing. The message of `HookRegistrationRule` names another doctrine section, so a baseline entry that matches its full message needs a refresh. `HelpersFormatLinkThreeArgRule` and `HookRegistrationRule` also match a name in another case, and they accept an unpacked array and first-class callable syntax. A change of a post type JSON file now clears the PHPStan result cache. portadesign/tailwind-base#874.
